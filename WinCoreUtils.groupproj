@@ -1,0 +1,96 @@
+﻿<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+    <PropertyGroup>
+        <ProjectGuid>{FD960247-DB34-4BA4-BE5F-7160DA66860E}</ProjectGuid>
+    </PropertyGroup>
+    <ItemGroup>
+        <Projects Include="df\df.dproj">
+            <Dependencies/>
+        </Projects>
+        <Projects Include="lspci\lspci.dproj">
+            <Dependencies/>
+        </Projects>
+        <Projects Include="lss\lss.dproj">
+            <Dependencies/>
+        </Projects>
+        <Projects Include="lsusb\lsusb.dproj">
+            <Dependencies/>
+        </Projects>
+        <Projects Include="uptime\uptime.dproj">
+            <Dependencies/>
+        </Projects>
+        <Projects Include="v4lwin\v4lwin.dproj">
+            <Dependencies/>
+        </Projects>
+    </ItemGroup>
+    <ProjectExtensions>
+        <Borland.Personality>Default.Personality.12</Borland.Personality>
+        <Borland.ProjectType/>
+        <BorlandProject>
+            <Default.Personality/>
+        </BorlandProject>
+    </ProjectExtensions>
+    <Target Name="df">
+        <MSBuild Projects="df\df.dproj"/>
+    </Target>
+    <Target Name="df:Clean">
+        <MSBuild Projects="df\df.dproj" Targets="Clean"/>
+    </Target>
+    <Target Name="df:Make">
+        <MSBuild Projects="df\df.dproj" Targets="Make"/>
+    </Target>
+    <Target Name="lspci">
+        <MSBuild Projects="lspci\lspci.dproj"/>
+    </Target>
+    <Target Name="lspci:Clean">
+        <MSBuild Projects="lspci\lspci.dproj" Targets="Clean"/>
+    </Target>
+    <Target Name="lspci:Make">
+        <MSBuild Projects="lspci\lspci.dproj" Targets="Make"/>
+    </Target>
+    <Target Name="lss">
+        <MSBuild Projects="lss\lss.dproj"/>
+    </Target>
+    <Target Name="lss:Clean">
+        <MSBuild Projects="lss\lss.dproj" Targets="Clean"/>
+    </Target>
+    <Target Name="lss:Make">
+        <MSBuild Projects="lss\lss.dproj" Targets="Make"/>
+    </Target>
+    <Target Name="lsusb">
+        <MSBuild Projects="lsusb\lsusb.dproj"/>
+    </Target>
+    <Target Name="lsusb:Clean">
+        <MSBuild Projects="lsusb\lsusb.dproj" Targets="Clean"/>
+    </Target>
+    <Target Name="lsusb:Make">
+        <MSBuild Projects="lsusb\lsusb.dproj" Targets="Make"/>
+    </Target>
+    <Target Name="uptime">
+        <MSBuild Projects="uptime\uptime.dproj"/>
+    </Target>
+    <Target Name="uptime:Clean">
+        <MSBuild Projects="uptime\uptime.dproj" Targets="Clean"/>
+    </Target>
+    <Target Name="uptime:Make">
+        <MSBuild Projects="uptime\uptime.dproj" Targets="Make"/>
+    </Target>
+    <Target Name="v4lwin">
+        <MSBuild Projects="v4lwin\v4lwin.dproj"/>
+    </Target>
+    <Target Name="v4lwin:Clean">
+        <MSBuild Projects="v4lwin\v4lwin.dproj" Targets="Clean"/>
+    </Target>
+    <Target Name="v4lwin:Make">
+        <MSBuild Projects="v4lwin\v4lwin.dproj" Targets="Make"/>
+    </Target>
+    <Target Name="Build">
+        <CallTarget Targets="df;lspci;lss;lsusb;uptime;v4lwin"/>
+    </Target>
+    <Target Name="Clean">
+        <CallTarget Targets="df:Clean;lspci:Clean;lss:Clean;lsusb:Clean;uptime:Clean;v4lwin:Clean"/>
+    </Target>
+    <Target Name="Make">
+        <CallTarget Targets="df:Make;lspci:Make;lss:Make;lsusb:Make;uptime:Make;v4lwin:Make"/>
+    </Target>
+    <Import Project="$(BDS)\Bin\CodeGear.Group.Targets" Condition="Exists('$(BDS)\Bin\CodeGear.Group.Targets')"/>
+</Project>

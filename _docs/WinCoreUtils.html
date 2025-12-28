@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WinCoreUtils - Native Command-Line Utilities</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* --- CSS Variables for Theme Switching --- */
+        :root {
+            /* Design Variables (Default: Classic/Win95) */
+            --design-border-top: 2px solid var(--color-bevel-light);
+            --design-border-left: 2px solid var(--color-bevel-light);
+            --design-border-right: 2px solid var(--color-bevel-dark);
+            --design-border-bottom: 2px solid var(--color-bevel-dark);
+            --design-shadow: -1px -1px 0 var(--color-outline-dark), 1px 1px 0 var(--color-outline-dark); /* Classic bevel shadow */
+            --design-radius: 0;
+            --design-link-hover: var(--color-header-text);
+
+            /* Light Mode (Classic Win95 Colors) */
+            --color-desktop-bg: #008080; /* Teal */
+            --color-window-bg: #C0C0C0; /* Classic Gray */
+            --color-text-primary: #000000; /* Black */
+            --color-header-text: #000080; /* Dark Blue */
+            --color-link: #0000FF; /* Blue */
+            --color-highlight-text: #800080; /* Purple */
+            --color-separator: #808080; /* Dark Gray */
+            --color-bevel-light: #FFFFFF;
+            --color-bevel-dark: #808080;
+            --color-outline-dark: #000000;
+            --color-tool-index-bg: #FFFFFF;
+            --color-terminal-bg: #000000;
+            --color-terminal-text: #00FF00;
+            --color-terminal-input: #FFFF00;
+            --color-terminal-shadow: inset -2px -2px #808080, inset 2px 2px #FFFFFF;
+        }
+
+        .dark-mode {
+            /* Dark Mode Color Overrides (Applies to Classic Dark) */
+            --color-desktop-bg: #1A1A1A; /* Dark Charcoal */
+            --color-window-bg: #2B2B2B; /* Darker Card Background */
+            --color-text-primary: #E0E0E0; /* Light Gray */
+            --color-header-text: #40E0D0; /* Cyan/Turquoise */
+            --color-link: #66CCFF; /* Light Blue Link */
+            --color-highlight-text: #FFD700; /* Gold Highlight */
+            --color-separator: #444444; /* Medium Gray */
+            --color-bevel-light: #444444;
+            --color-bevel-dark: #111111;
+            --color-outline-dark: #000000;
+            --color-tool-index-bg: #3A3A3A;
+            --design-link-hover: var(--color-header-text);
+
+            /* Terminal for Classic Dark */
+            --color-terminal-bg: #000000;
+            --color-terminal-text: #00FF00;
+            --color-terminal-input: #FFFF00;
+            --color-terminal-shadow: inset -2px -2px #808080, inset 2px 2px #FFFFFF;
+        }
+
+        .modern-design {
+            /* Modern Design Overrides (Applies to both Modern Light and Modern Dark) */
+            --design-radius: 0.75rem;
+            --design-border-top: none; 
+            --design-border-left: none; 
+            --design-border-right: none; 
+            --design-border-bottom: none; 
+            --design-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.06); /* Soft Shadow */
+            --design-link-hover: var(--color-link);
+
+            /* Modern Light Color Overrides */
+            --color-desktop-bg: #E0F2FE; /* Soft Baby Blue (Light Blue 100) */
+            --color-window-bg: #FFFFFF;
+            --color-text-primary: #1F2937; /* Dark text */
+            --color-header-text: #10B981; /* Emerald 500 */
+            --color-link: #3B82F6; /* Blue 500 */
+            --color-highlight-text: #F59E0B; /* Amber 500 */
+            --color-separator: #D1D5DB; /* Gray 300 */
+            --color-tool-index-bg: #F9FAFB; /* Off-White for Index (Light Mode) */
+            --design-index-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px -1px rgba(0, 0, 0, 0.06);
+
+            /* Terminal for Modern Light (Still dark for contrast) */
+            --color-terminal-bg: #0F172A; /* Slate 900 */
+            --color-terminal-text: #F3F4F6; /* Gray 100 */
+            --color-terminal-input: #22C55E; /* Emerald 500 */
+            --color-terminal-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3);
+            --color-terminal-accent: #10B981; /* Emerald 500 accent */
+        }
+
+        .modern-design.dark-mode {
+            /* Modern Dark Color Overrides (From WinCoreUtils.html) */
+            --color-desktop-bg: #111827; /* Dark Slate (Gray 900) */
+            --color-window-bg: #1F2937; /* Darker card background (Gray 800) */
+            --color-text-primary: #E5E7EB; /* Light Gray text */
+            --color-header-text: #6366F1; /* Indigo 500 */
+            --color-link: #60A5FA; /* Blue 400 */
+            --color-highlight-text: #A78BFA; /* Violet 400 */
+            --color-separator: #374151; /* Gray 700 */
+            --color-tool-index-bg: #111827; /* Darkened Box BG (Gray 900) - NEW */
+            --design-index-shadow: 0 8px 10px -1px rgba(0, 0, 0, 0.2), 0 4px 6px -2px rgba(0, 0, 0, 0.1);
+            
+            /* Terminal for Modern Dark */
+            --color-terminal-bg: #0F172A; /* Very dark blue/slate */
+            --color-terminal-text: #F3F4F6; /* Near white for output */
+            --color-terminal-input: #22C55E; /* Emerald green for command input */
+            --color-terminal-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3);
+            --color-terminal-accent: #10B981; /* Green accent bar */
+        }
+
+        /* --- Global Styles using Variables --- */
+        body {
+            /* Apply Variables */
+            background-color: var(--color-desktop-bg);
+            color: var(--color-text-primary);
+            padding: 2rem;
+            display: flex;
+            justify-content: center;
+            font-family: 'Inter', sans-serif; 
+            transition: background-color 0.3s, color 0.3s;
+        }
+        .container {
+            width: 100%;
+            max-width: 1024px;
+        }
+        /* Card Style (Uses Design Variables) */
+        .win95-card {
+            background-color: var(--color-window-bg);
+            border-top: var(--design-border-top);
+            border-left: var(--design-border-left);
+            border-right: var(--design-border-right);
+            border-bottom: var(--design-border-bottom);
+            border-radius: var(--design-radius);
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: var(--design-shadow);
+            transition: background-color 0.3s, border-color 0.3s, box-shadow 0.3s, border-radius 0.3s;
+        }
+        h1, h2, h3 {
+            color: var(--color-header-text);
+            font-weight: 700;
+            transition: color 0.3s;
+        }
+        .section-header {
+            border-bottom: 1px solid var(--color-separator); 
+            padding-bottom: 0.5rem;
+            margin-bottom: 1.5rem;
+            transition: border-color 0.3s;
+        }
+        /* Terminal blocks */
+        .terminal-block {
+            background-color: var(--color-terminal-bg); 
+            color: var(--color-terminal-text); 
+            padding: 1rem 1.5rem;
+            border-radius: var(--design-radius); 
+            overflow-x: auto;
+            font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
+            box-shadow: var(--color-terminal-shadow);
+            /* Add modern accent bar only when in modern design */
+            transition: all 0.3s;
+        }
+        .modern-design .terminal-block {
+            border-left: 4px solid var(--color-terminal-accent);
+        }
+        .terminal-block pre {
+            margin: 0;
+            padding: 0;
+        }
+        .terminal-input {
+            color: var(--color-terminal-input);
+        }
+        .highlight {
+            color: var(--color-highlight-text); 
+            font-weight: bold;
+            transition: color 0.3s;
+        }
+        .list-style li {
+            position: relative;
+            padding-left: 1.5rem;
+            margin-bottom: 0.5rem;
+            list-style: none;
+        }
+        .list-style li::before {
+            content: "\25CF"; 
+            color: var(--color-separator); 
+            position: absolute;
+            left: 0;
+            font-size: 1.2rem;
+            line-height: 1;
+            transition: color 0.3s;
+        }
+        .modern-design .list-style li::before {
+             /* Use the highlight color for modern bullets */
+            content: "\2022"; 
+            color: var(--color-header-text); 
+        }
+
+        a {
+            color: var(--color-link); 
+            transition: color 0.3s;
+        }
+        a:hover {
+            color: var(--design-link-hover);
+        }
+
+        /* --- Button Styling --- */
+
+        /* Classic 3D Button Style (Default) */
+        .win95-button {
+            background-color: #C0C0C0;
+            border-top: 2px solid #FFFFFF;
+            border-left: 2px solid #FFFFFF;
+            border-right: 2px solid #808080;
+            border-bottom: 2px solid #808080;
+            color: #000000;
+            padding: 0.25rem 0.75rem;
+            cursor: pointer;
+            font-size: 0.875rem;
+            line-height: 1.25rem;
+            text-shadow: 1px 1px #FFFFFF;
+            font-weight: bold;
+            border-radius: 0;
+            transition: all 0.15s ease-in-out;
+            box-shadow: none;
+        }
+        .win95-button:active {
+            background-color: #A0A0A0;
+            border-top: 2px solid #808080;
+            border-left: 2px solid #808080;
+            border-right: 2px solid #FFFFFF;
+            border-bottom: 2px solid #FFFFFF;
+        }
+        /* Modern Button Override */
+        .modern-design .win95-button {
+            background-color: var(--color-window-bg);
+            color: var(--color-text-primary);
+            border: 1px solid var(--color-separator);
+            box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
+            border-radius: 0.5rem;
+            text-shadow: none;
+            font-weight: normal;
+        }
+        .modern-design .dark-mode .win95-button {
+            border: 1px solid var(--color-separator);
+        }
+        .modern-design .win95-button:active {
+            background-color: var(--color-separator);
+            border: 1px solid var(--color-window-bg);
+            box-shadow: inset 0 2px 4px 0 rgba(0, 0, 0, 0.1);
+        }
+        /* Specific styling for the Tool Index card background */
+        .tool-index-card {
+            background-color: var(--color-tool-index-bg);
+            transition: background-color 0.3s;
+            border: 4px solid var(--color-separator); /* Classic style */
+            box-shadow: var(--design-shadow);
+            padding: 1rem;
+            border-radius: var(--design-radius); /* Apply radius globally */
+        }
+        .modern-design .tool-index-card {
+            border: none;
+            padding: 1.5rem;
+            /* In modern design, index gets its own shadow and background */
+            box-shadow: var(--design-index-shadow); 
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container mx-auto">
+        <!-- Theme Toggles Container -->
+        <div class="flex justify-between mb-4">
+            <!-- Design Toggle Button (Top Left) -->
+            <button id="design-toggle" class="win95-button" title="Toggle Classic/Modern Design">
+                Switch to Modern Mode
+            </button>
+            
+            <!-- Theme Toggle Button (Top Right) -->
+            <button id="theme-toggle" class="win95-button" title="Toggle Light/Dark Mode">
+                Switch to Dark Mode
+            </button>
+        </div>
+
+        <!-- Header Section -->
+        <header class="text-center mb-12 py-6 win95-card" style="border-bottom: 2px solid var(--color-header-text);">
+            <h1 class="text-5xl font-extrabold mb-2" style="color: var(--color-header-text);">
+                <span style="color: var(--color-text-primary);">WinCore</span><span style="color: var(--color-header-text);">Utils</span>
+            </h1>
+            <p class="text-xl font-light" style="color: var(--color-text-primary);">
+                Modern, native command-line utilities for Windows.
+            </p>
+        </header>
+
+        <!-- What is WinCoreUtils? -->
+        <section class="win95-card">
+            <h2 class="text-3xl section-header">What is WinCoreUtils?</h2>
+            <p class="text-lg leading-relaxed">
+                WinCoreUtils is a growing collection of
+                <span class="highlight">small, focused, Windows-native command-line tools</span>
+                inspired by the classic GNU / Unix core utilities.
+            </p>
+            <br>
+            <!-- TOOL INDEX -->
+            <div class="mb-8 tool-index-card">
+                <h3 class="text-xl font-semibold mb-2" style="color: var(--color-header-text);">Tool Index</h3>
+                <ul class="list-style space-y-1">
+                    <li><a href="#tool-df" class="transition duration-150">df — Disk Usage</a></li>
+                    <li><a href="#tool-lss" class="transition duration-150">lss — Directory Listing</a></li>
+                    <li><a href="#tool-uptime" class="transition duration-150">uptime — System Uptime</a></li>
+                    <li><a href="#tool-lsusb" class="transition duration-150">lsusb — USB Devices</a></li>
+                    <li><a href="#tool-lspci" class="transition duration-150">lspci — PCI Devices</a></li>
+                    <li><a href="#tool-v4lwin" class="transition duration-150">v4lwin — Video Capture Devices</a></li>
+                </ul>
+            </div>
+            <!-- END TOOL INDEX -->
+            <p class="mt-4 text-lg leading-relaxed">
+                <span class="highlight text-red-700 dark:text-red-400">STATUS:</span> These tools are <span class="highlight">not ports</span>, <span class="highlight">not wrappers</span>, and <span class="highlight">not dependent on WSL</span>.
+            </p>
+            <p class="mt-4 leading-relaxed">
+                They are written directly against the Windows API using Delphi, producing fast, standalone executables that feel at home on Windows while retaining the clarity and utility of their Unix counterparts. This project exists to fill the practical gaps where WSL, PowerShell, and existing Windows tooling fall short — especially when you just want a simple command that works.
+            </p>
+        </section>
+
+        <!-- Design Goals -->
+        <section class="win95-card">
+            <h2 class="text-3xl section-header">Design Goals</h2>
+            <div class="md:grid md:grid-cols-2 gap-8">
+                <ul class="list-style space-y-2 text-lg">
+                    <li>Small, single-purpose executables</li>
+                    <li>Native Windows behavior</li>
+                    <li>No background services</li>
+                    <li>No frameworks</li>
+                </ul>
+                <ul class="list-style space-y-2 mt-4 md:mt-0 text-lg">
+                    <li>No dependencies</li>
+                    <li>Predictable output</li>
+                    <li>Easy to modify and extend</li>
+                </ul>
+            </div>
+            <p class="mt-6 text-sm" style="color: var(--color-separator);">
+                // Note: Each utility is intentionally standalone. If you only need one tool, you can take just that one.
+            </p>
+        </section>
+
+        <!-- Included Utilities -->
+        <section class="win95-card">
+            <h2 class="text-3xl section-header">Included Utilities</h2>
+
+            <!-- df -->
+            <div class="mt-6">
+                <h3 id="tool-df" class="text-2xl mb-1"><span class="highlight">df</span> — Disk Usage</h3>
+                <p class="mb-3">Shows disk usage, free space, filesystem type, volume label, and drive type (fixed, removable, network).</p>
+                <div class="terminal-block">
+<pre class="whitespace-pre">
+<span class="terminal-input">C:\> df</span>
+Filesystem  Type      Label           FS Type     Size (GB)   Used (GB)   Free (GB)  Used%
+-------------------------------------------------------------------------------------------
+C:\         fixed     (No Label)      NTFS           999.30G     777.53G     221.77G   77.8%
+D:\         removable (No Label)      FAT32           15.74G       0.21G      15.53G    1.3%
+F:\         fixed     Archive         NTFS          4000.78G    2566.78G    1434.01G   64.2%
+M:\         network   music           NTFS         15355.71G    4620.01G   10735.70G   30.1%
+</pre>
+                </div>
+            </div>
+
+            <!-- lss -->
+            <div class="mt-6">
+                <h3 id="tool-lss" class="text-2xl mb-1"><span class="highlight">lss</span> — Directory Listing (ls-style)</h3>
+                <p class="mb-3">A Windows-native alternative to <span class="highlight">ls</span>. Supports <span class="highlight">-a</span> (hidden) and <span class="highlight">-l</span> (long format).</p>
+                <div class="terminal-block">
+<pre class="whitespace-pre">
+<span class="terminal-input">C:\> lss -la C:\Qt</span>
+Attr           Size  Modified             Name
+--------------------------------------------------------
+d----             0  2025-05-21 20:22:26  6.9.0
+----a        42,541  2025-05-21 20:22:45  components.xml
+d----             0  2025-05-21 20:22:26  dist
+----a       182,778  2025-05-22 14:43:15  InstallationLog.txt
+</pre>
+                </div>
+            </div>
+
+            <!-- uptime -->
+            <div class="mt-6">
+                <h3 id="tool-uptime" class="text-2xl mb-1"><span class="highlight">uptime</span> — System Uptime</h3>
+                <p class="mb-3">Displays current time and how long the system has been running.</p>
+                <div class="terminal-block">
+                    <span class="terminal-input">C:\> uptime</span><br>
+                    17:14:43 up 0 day(s), 9 hour(s), 49 min(s)
+                </div>
+            </div>
+
+            <!-- lsusb -->
+            <div class="mt-6">
+                <h3 id="tool-lsusb" class="text-2xl mb-1"><span class="highlight">lsusb</span> — USB Devices</h3>
+                <p class="mb-3">Lists connected USB devices in a compact, readable format.</p>
+                <div class="terminal-block">
+                    <span class="terminal-input">C:\> lsusb</span><br>
+                    [0] Generic USB Hub<br>
+                    [1] Logitech Webcam C920<br>
+                    [2] USB 3.0 Card Reader
+                </div>
+            </div>
+
+            <!-- lspci -->
+            <div class="mt-6">
+                <h3 id="tool-lspci" class="text-2xl mb-1"><span class="highlight">lspci</span> — PCI Devices</h3>
+                <p class="mb-3">Lists PCI devices such as GPUs, network adapters, and audio controllers.</p>
+                <div class="terminal-block">
+                    <span class="terminal-input">C:\> lspci</span><br>
+                    [0] NVIDIA GeForce RTX 3070<br>
+                    [1] Realtek PCIe Audio Controller<br>
+                    [2] Intel Wi-Fi 6 AX200
+                </div>
+            </div>
+
+            <!-- v4lwin -->
+            <div class="mt-6">
+                <h3 id="tool-v4lwin" class="text-2xl mb-1"><span class="highlight">v4lwin</span> — Video Capture Devices (v4l2-ctl inspired)</h3>
+                <p class="mb-3">Enumerates video capture devices and their supported formats, resolutions, bit depths, and frame rates.</p>
+                <div class="terminal-block">
+<pre class="whitespace-pre">
+<span class="terminal-input">C:\> v4lwin list-devices</span>
+Device 0: Logi C615 HD WebCam
+Device 1: OBS Virtual Camera
+</pre>
+                </div><br>
+                <p class="mb-3">Once you list the devices, you can list supported formats.</p>
+                <div class="terminal-block">
+<pre class="whitespace-pre">
+<span class="terminal-input">C:\> v4lwin list-formats 0</span>
+MJPG:
+  Size: 640x480 (24 bit) @ 30FPS
+  Size: 1280x720 (24 bit) @ 30FPS
+  Size: 1920x1080 (24 bit) @ 30FPS
+YUY2:
+  Size: 640x480 (16 bit) @ 30FPS
+  Size: 1280x720 (16 bit) @ 10FPS
+</pre>
+                </div>
+            </div>
+        </section>
+
+        <!-- Installation -->
+        <section class="win95-card">
+            <h2 class="text-3xl section-header">Installation</h2>
+            <p class="text-lg mb-4">
+                Each tool builds into a single executable. Choose your installation method:
+            </p>
+            <ul class="list-style space-y-2 ml-4 text-lg">
+                <li><span class="highlight">Build from source</span> using Delphi</li>
+                <li><span class="highlight">Drop the EXEs</span> into a directory on your PATH</li>
+            </ul>
+            <p class="mt-4 text-2xl font-bold text-red-700 dark:text-red-400">
+                NO INSTALLERS. NO REGISTRY ENTRIES.
+            </p>
+
+            <!-- PATH Setup Detail (Visually Separated - Console Style) -->
+            <div class="mt-8 bg-[#000000] border-2 border-solid border-[#808080] text-sm terminal-block p-4" style="box-shadow: none;">
+                <h3 class="text-xl mb-3 text-white font-bold">Optional Guide: Setting up the PATH Environment Variable (Recommended)</h3>
+                
+                <p class="text-[#A0A0A0] leading-relaxed mb-4">
+                    The Windows PATH is a list of directories the operating system searches through when you type a command (like <span class="highlight text-[#00FFFF]">df</span> or <span class="highlight text-[#00FFFF]">lss</span>) in the console. By adding the location of your WinCoreUtils EXEs to the PATH, you can run them from any directory without needing to type the full file path.
+                </p>
+
+                <ol class="list-style space-y-3 text-[#A0A0A0] list-none">
+                    <li class="pl-0"><span class="highlight text-[#00FFFF]">Create a folder:</span> Make a new, simple folder for your utilities, for example, <span class="highlight text-white">C:\Utils\WinCore</span>.</li>
+                    <li class="pl-0"><span class="highlight text-[#00FFFF]">Copy the EXEs:</span> Place all the WinCoreUtils executables (like <span class="highlight text-white">df.exe</span>, <span class="highlight text-white">lss.exe</span>, etc.) into that new folder.</li>
+                    <li class="pl-0"><span class="highlight text-[#00FFFF]">Access Environment Variables:</span>
+                        <ul class="list-style space-y-1 ml-4 mt-2 text-[#C0C0C0] list-none">
+                            <li class="pl-0">Press the Windows Key and type <span class="highlight text-white">Environment Variables</span>, then select "Edit the system environment variables."</li>
+                            <li class="pl-0">In the System Properties window, click the <span class="highlight text-white">Environment Variables...</span> button.</li>
+                        </ul>
+                    </li>
+                    <li class="pl-0"><span class="highlight text-[#00FFFF]">Edit the PATH:</span>
+                        <ul class="list-style space-y-1 ml-4 mt-2 text-[#C0C0C0] list-none">
+                            <li class="pl-0">Under "User variables" (or "System variables" if you want it for all users), find and select the <span class="highlight text-white">Path</span> variable. Click <span class="highlight text-white">Edit...</span>.</li>
+                            <li class="pl-0">Click <span class="highlight text-white">New</span> and paste the path to your folder (e.g., <span class="highlight text-white">C:\Utils\WinCore</span>).</li>
+                            <li class="pl-0">Click <span class="highlight text-white">OK</span> on all open windows to save the changes.</li>
+                        </ul>
+                    </li>
+                    <li class="pl-0"><span class="highlight text-[#00FFFF]">Verify the setup:</span> Close and reopen your Command Prompt or PowerShell window, then type <span class="terminal-input text-white">df</span>. It should run the utility from any location.</li>
+                </ol>
+            </div>
+            <!-- End PATH Setup Detail -->
+        </section>
+
+        <!-- Contributing & License -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+            <section class="win95-card">
+                <h2 class="text-3xl section-header">Contributing</h2>
+                <p class="text-lg mb-3">
+                    WinCoreUtils is intentionally open-ended. You are encouraged to:
+                </p>
+                <ul class="list-style space-y-2 ml-4 text-lg">
+                    <li><span class="highlight">Fork</span> it</li>
+                    <li><span class="highlight">Modify</span> tools</li>
+                    <li><span class="highlight">Add</span> new utilities</li>
+                    <li><span class="highlight">Make</span> the tools your own</li>
+                </ul>
+                <p class="mt-4 text-sm" style="color: var(--color-separator);">
+                    // More tools will be added over time.
+                </p>
+            </section>
+
+            <section class="win95-card">
+                <h2 class="text-3xl section-header">License</h2>
+                <p class="text-lg">
+                    WinCoreUtils is released under the
+                    <span class="highlight">MIT License</span>.
+                </p>
+                <p class="mt-4 text-2xl font-bold" style="color: var(--color-header-text);">
+                    [ USE IT FREELY. MODIFY IT FREELY. SHIP IT FREELY. ]
+                </p>
+            </section>
+        </div>
+
+        <!-- Footer -->
+        <footer class="text-center pt-8 border-t" style="border-color: var(--color-separator);">
+            <p class="text-xl mb-4" style="color: var(--color-text-primary);">
+                WinCoreUtils is about rediscovering the joy of small, dependable tools.
+            </p>
+            <p class="text-3xl font-bold" style="color: var(--color-header-text);">
+                IF YOU'VE EVER TYPED A COMMAND OUT OF HABIT AND WISHED WINDOWS HAD IT — THIS PROJECT IS FOR YOU.
+            </p>
+            <p class="text-sm mt-6" style="color: var(--color-separator);">
+                win_core_utils v1.0 [July 2025] | Made with <span class="text-red-500">♥</span> and <a target="_blank" href="https://www.embarcadero.com/products/delphi/starter">Delphi Community Edition</a>.
+            </p>
+        </footer>
+
+    </div>
+
+    <script>
+        const THEME_KEY = 'wincoreutils-theme'; // Stores 'light' or 'dark'
+        const DESIGN_KEY = 'wincoreutils-design'; // Stores 'classic' or 'modern'
+        const themeToggle = document.getElementById('theme-toggle');
+        const designToggle = document.getElementById('design-toggle');
+
+        /**
+         * Applies the color theme (light or dark).
+         */
+        function applyTheme(theme) {
+            if (theme === 'dark') {
+                document.body.classList.add('dark-mode');
+                themeToggle.textContent = 'Switch to Light Mode';
+            } else {
+                document.body.classList.remove('dark-mode');
+                themeToggle.textContent = 'Switch to Dark Mode';
+            }
+            localStorage.setItem(THEME_KEY, theme);
+        }
+        
+        /**
+         * Applies the design style (classic or modern).
+         */
+        function applyDesign(design) {
+            if (design === 'modern') {
+                document.body.classList.add('modern-design');
+                designToggle.textContent = 'Switch to Classic Mode';
+            } else {
+                document.body.classList.remove('modern-design');
+                designToggle.textContent = 'Switch to Modern Mode';
+            }
+            localStorage.setItem(DESIGN_KEY, design);
+        }
+
+        // --- Initialization ---
+        document.addEventListener('DOMContentLoaded', () => {
+            const savedTheme = localStorage.getItem(THEME_KEY) || 'light';
+            const savedDesign = localStorage.getItem(DESIGN_KEY) || 'classic';
+
+            // Apply design first, then theme, as colors are layered over design styles
+            applyDesign(savedDesign); 
+            applyTheme(savedTheme); 
+
+            // Attach the toggle event listeners
+            themeToggle.addEventListener('click', () => {
+                const currentTheme = localStorage.getItem(THEME_KEY) || 'light';
+                const newTheme = currentTheme === 'light' ? 'dark' : 'light';
+                applyTheme(newTheme);
+            });
+            
+            designToggle.addEventListener('click', () => {
+                const currentDesign = localStorage.getItem(DESIGN_KEY) || 'classic';
+                const newDesign = currentDesign === 'classic' ? 'modern' : 'classic';
+                applyDesign(newDesign);
+            });
+        });
+    </script>
+</body>
+</html>
