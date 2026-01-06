@@ -21,6 +21,9 @@
         <Projects Include="v4lwin\v4lwin.dproj">
             <Dependencies/>
         </Projects>
+        <Projects Include="ddd\ddd.dproj">
+            <Dependencies/>
+        </Projects>
     </ItemGroup>
     <ProjectExtensions>
         <Borland.Personality>Default.Personality.12</Borland.Personality>
@@ -83,14 +86,23 @@
     <Target Name="v4lwin:Make">
         <MSBuild Projects="v4lwin\v4lwin.dproj" Targets="Make"/>
     </Target>
+    <Target Name="ddd">
+        <MSBuild Projects="ddd\ddd.dproj"/>
+    </Target>
+    <Target Name="ddd:Clean">
+        <MSBuild Projects="ddd\ddd.dproj" Targets="Clean"/>
+    </Target>
+    <Target Name="ddd:Make">
+        <MSBuild Projects="ddd\ddd.dproj" Targets="Make"/>
+    </Target>
     <Target Name="Build">
-        <CallTarget Targets="df;lspci;lss;lsusb;uptime;v4lwin"/>
+        <CallTarget Targets="df;lspci;lss;lsusb;uptime;v4lwin;ddd"/>
     </Target>
     <Target Name="Clean">
-        <CallTarget Targets="df:Clean;lspci:Clean;lss:Clean;lsusb:Clean;uptime:Clean;v4lwin:Clean"/>
+        <CallTarget Targets="df:Clean;lspci:Clean;lss:Clean;lsusb:Clean;uptime:Clean;v4lwin:Clean;ddd:Clean"/>
     </Target>
     <Target Name="Make">
-        <CallTarget Targets="df:Make;lspci:Make;lss:Make;lsusb:Make;uptime:Make;v4lwin:Make"/>
+        <CallTarget Targets="df:Make;lspci:Make;lss:Make;lsusb:Make;uptime:Make;v4lwin:Make;ddd:Make"/>
     </Target>
     <Import Project="$(BDS)\Bin\CodeGear.Group.Targets" Condition="Exists('$(BDS)\Bin\CodeGear.Group.Targets')"/>
 </Project>
