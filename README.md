@@ -6,7 +6,16 @@
 
 WinCoreUtils is a growing collection of **small, focused, Windows-native command-line tools** inspired by the classic GNU / Unix core utilities.
 
-These tools are **not ports**, **not wrappers**, and **not dependent on WSL**.
+These tools are **not ports**, **not wrappers**, and **not dependent on WSL**. Although some have been named to avoid conflict with WSL tools.
+
+- `ddd` — Direct Disk Duplicator
+- `df` — Disk Usage
+- `lss` — Directory Listing
+- `uptime` — System Uptime
+- `lsusb` — USB Devices
+- `lspci` — PCI Devices
+- `v4lwin` — Video Capture Devices
+
 
 They are written directly against the Windows API using Delphi, producing fast, standalone executables that feel at home on Windows while retaining the clarity and utility of their Unix counterparts.
 
@@ -29,6 +38,72 @@ Each utility is intentionally standalone. If you only need one tool, you can tak
 ---
 
 ## Included Utilities
+
+### `ddd` — (Direct Disk Duplicator)
+
+A Windows-native, dd-inspired command-line tool for writing raw images directly to physical disks.
+
+```cmd
+C:\> ddd
+Usage: dd if=<src> of=<dst> [bs=size] [count=n] [skip=n] [seek=n] [status=mode] [conv=notrunc] [list=1]
+  if=PATH          Input file, \\.\PhysicalDriveN, "-" for stdin, or "zero" for null stream
+  of=PATH          Output file, \\.\PhysicalDriveN, or "-" for stdout
+  bs=SIZE          Block size (supports K, M, G). Must be multiple of 512 for physical drives.
+  count=N          Number of blocks to copy
+  skip=N           Skip N blocks in input
+  seek=N           Seek N blocks in output
+  status=progress  Show visual progress bar and speed (requires full size known)
+  status=eta       Show Estimated Time of Arrival (ETA) after 100MB warmup
+  conv=notrunc     Do not truncate output file
+  list=1           List available physical drives
+```
+To list disks:
+
+```cmd
+C:\Downloads> ddd list=1
+Available Physical Drives:
+--------------------------------------------------
+\\.\PhysicalDrive0   Size:     931.51 GB
+\\.\PhysicalDrive1   Size:      31.22 GB
+--------------------------------------------------
+```
+
+To write an image (with progress):
+
+```cmd
+C:\Downloads> ddd if=Windows10-22H2.iso of=\\.\PhysicalDrive1 bs=1M status=progress
+Dismounting volume D:...
+|====================| 100%  32.23 MB/s (4782948352 bytes)
+Boot Sector successfully written.
+4562+0 records in
+4562+0 records out
+4782948352 bytes copied.
+Press Enter to close...
+```
+
+To write an image (with time estimation):
+
+```cmd
+C:\Downloads> ddd if=kubuntu.iso of=\\.\PhysicalDrive1 bs=1M status=eta
+Dismounting volume D:...
+ETA: 00:16 ( 49%) @ 32.67 MB/s
+```
+
+To Quick-Zero a disk (wipe out the first 100mb):
+
+```cmd
+C:\Downloads> ddd if=zero of=\\.\PhysicalDrive1 bs=1M count=100 status=progress
+Dismounting volume D:...
+|====================| 100%  22.21 MB/s (1048576000 bytes)
+1000+0 records in
+1000+0 records out
+1048576000 bytes copied.
+Press Enter to close...
+```
+
+When encountering the "Incorrect Function" write error, just `clean` the disk with `diskpart`.
+
+---
 
 ### `df` — Disk Usage
 

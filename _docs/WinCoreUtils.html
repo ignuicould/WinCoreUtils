@@ -303,6 +303,7 @@
             <div class="mb-8 tool-index-card">
                 <h3 class="text-xl font-semibold mb-2" style="color: var(--color-header-text);">Tool Index</h3>
                 <ul class="list-style space-y-1">
+                    <li><a href="#tool-ddd" class="transition duration-150">ddd — Direct Disk Duplicator</a></li>
                     <li><a href="#tool-df" class="transition duration-150">df — Disk Usage</a></li>
                     <li><a href="#tool-lss" class="transition duration-150">lss — Directory Listing</a></li>
                     <li><a href="#tool-uptime" class="transition duration-150">uptime — System Uptime</a></li>
@@ -344,6 +345,73 @@
         <!-- Included Utilities -->
         <section class="win95-card">
             <h2 class="text-3xl section-header">Included Utilities</h2>
+
+            <!-- ddd -->
+            <div class="mt-6">
+                <h3 id="tool-ddd" class="text-2xl mb-1"><span class="highlight">ddd</span> — Direct Disk Duplicator</h3>
+                <p class="mb-3">A Windows-native, dd-inspired command-line tool for writing raw (Windows and Linux) images directly to physical disks.</p>
+                <div class="terminal-block">
+<pre class="whitespace-pre">
+<span class="terminal-input">C:\> ddd</span>
+Usage: dd if=<src> of=<dst> [bs=size] [count=n] [skip=n] [seek=n] [status=mode] [conv=notrunc] [list=1]
+  if=PATH          Input file, \\.\PhysicalDriveN, "-" for stdin, or "zero" for null stream
+  of=PATH          Output file, \\.\PhysicalDriveN, or "-" for stdout
+  bs=SIZE          Block size (supports K, M, G). Must be multiple of 512 for physical drives.
+  count=N          Number of blocks to copy
+  skip=N           Skip N blocks in input
+  seek=N           Seek N blocks in output
+  status=progress  Show visual progress bar and speed (requires full size known)
+  status=eta       Show Estimated Time of Arrival (ETA) after 100MB warmup
+  conv=notrunc     Do not truncate output file
+  list=1           List available physical drives
+</pre>
+                </div><br>
+                <p class="mb-3">To list Disks:</p>
+                <div class="terminal-block">
+<pre class="whitespace-pre">
+<span class="terminal-input">C:\> ddd list=1</span>
+Available Physical Drives:
+--------------------------------------------------
+\\.\PhysicalDrive0   Size:     931.51 GB
+\\.\PhysicalDrive1   Size:      31.22 GB
+--------------------------------------------------
+</pre>
+                </div><br>
+                <p class="mb-3">To write an image (with progress):</p>
+                <div class="terminal-block">
+<pre class="whitespace-pre">
+<span class="terminal-input">C:\> ddd if=Windows10-22H2.iso of=\\.\PhysicalDrive1 bs=1M status=progress</span>
+Dismounting volume D:...
+|====================| 100%  32.23 MB/s (4782948352 bytes)
+Boot Sector successfully written.
+4562+0 records in
+4562+0 records out
+4782948352 bytes copied.
+Press Enter to close...
+</pre>
+                </div><br>
+                <p class="mb-3">To write an image (with time estimation):</p>
+                <div class="terminal-block">
+<pre class="whitespace-pre">
+<span class="terminal-input">C:\> ddd if=kubuntu.iso of=\\.\PhysicalDrive1 bs=1M status=eta</span>
+Dismounting volume D:...
+ETA: 00:16 ( 49%) @ 32.67 MB/s
+</pre>
+                </div><br>
+                <p class="mb-3">To Quick-Zero a disk (wipe out the first 100mb):</p>
+                <div class="terminal-block">
+<pre class="whitespace-pre">
+<span class="terminal-input">C:\> ddd if=zero of=\\.\PhysicalDrive1 bs=1M count=100 status=progress</span>
+Dismounting volume D:...
+|====================| 100%  22.21 MB/s (1048576000 bytes)
+1000+0 records in
+1000+0 records out
+1048576000 bytes copied.
+Press Enter to close...
+</pre>
+                </div><br>
+                <p class="mb-3">When encountering the "Incorrect Function" write error, just `clean` the disk with `diskpart`.</p>
+            </div>
 
             <!-- df -->
             <div class="mt-6">
